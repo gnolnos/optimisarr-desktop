@@ -56,7 +56,9 @@ jobs:
   macos:
     # One universal binary, built on the Apple Silicon image and cross-built for Intel,
     # so the download runs on both kinds of Mac.
-    runs-on: macos-15
+    # The bare `macos-14` label refuses this repository ("configuration ... is not
+    # supported"), while `macos-latest` starts at once, so the rolling label is used.
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
