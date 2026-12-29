@@ -1,8 +1,10 @@
-# Build Optimisarr Desktop for Windows, macOS and Linux and attach the archives to a release.
+# Build Optimisarr Desktop for Windows, macOS (Intel + Apple Silicon) and Linux,
+# then attach one archive per platform to the release.
 #
-# To use it: put this file at .github/workflows/build-desktop.yml in the repository,
-# make sure Cargo.toml and src/ sit at the repository root, then push a tag (v0.1.0).
-# GitHub runs three machines in parallel and uploads one archive per platform.
+# Each job also draws a window off-screen first and checks that a non-empty PNG came
+# out, so a release can never ship a binary that cannot open its own window.
+#
+# Push a tag (v0.2.0) or run the workflow by hand from the Actions tab.
 
 name: build-desktop
 
@@ -14,6 +16,9 @@ on:
 permissions:
   contents: write
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -22,12 +27,21 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Build
         run: cargo build --release
+      - name: Draw a frame
+        shell: pwsh
+        run: |
+          ./target/release/optimisarr-desktop.exe --screenshot shot.png
+          if (-not (Test-Path shot.png)) { throw "no screenshot was written" }
+          $size = (Get-Item shot.png).Length
+          Write-Host "screenshot: $size bytes"
+          if ($size -lt 20000) { throw "screenshot is too small to be a drawn window: $size bytes" }
       - name: Package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item target/release/optimisarr-desktop.exe dist/
-          Copy-Item README.md, MECHANICS.md dist/
+          Copy-Item README.md, MECHANICS.md, LICENSE dist/
+          Copy-Item shot.png dist/screenshot.png
           Compress-Archive -Path dist/* -DestinationPath optimisarr-desktop-windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
@@ -40,26 +54,32 @@ jobs:
           files: optimisarr-desktop-windows-x64.zip
 
   macos:
-    strategy:
-      matrix:
-        include:
-          - runner: macos-14          # Apple Silicon
-            suffix: arm64
-          - runner: macos-13          # Intel
-            suffix: x64
-    runs-on: ${{ matrix.runner }}
+    # One universal binary, built on the Apple Silicon image and cross-built for Intel,
+    # so the download runs on both kinds of Mac.
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Build
-        run: cargo build --release
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - name: Build both architectures
+        run: |
+          cargo build --release --target aarch64-apple-darwin
+          cargo build --release --target x86_64-apple-darwin
+          lipo -create \
+            target/aarch64-apple-darwin/release/optimisarr-desktop \
+            target/x86_64-apple-darwin/release/optimisarr-desktop \
+            -output target/optimisarr-desktop
+          lipo -info target/optimisarr-desktop
       - name: Wrap in an .app bundle
         run: |
           APP="Optimisarr Desktop.app"
           mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-          cp target/release/optimisarr-desktop "$APP/Contents/MacOS/optimisarr-desktop"
-          cp README.md MECHANICS.md "$APP/Contents/Resources/"
-          cat > "$APP/Contents/Info.plist" <<'PLIST'
+          cp target/optimisarr-desktop "$APP/Contents/MacOS/optimisarr-desktop"
+          cp README.md MECHANICS.md LICENSE "$APP/Contents/Resources/"
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ -z "$VERSION" ] || [ "$VERSION" = "$GITHUB_REF_NAME" ]; then VERSION="0.2.0"; fi
+          cat > "$APP/Contents/Info.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
@@ -67,26 +87,36 @@ jobs:
             <key>CFBundleName</key><string>Optimisarr Desktop</string>
             <key>CFBundleDisplayName</key><string>Optimisarr Desktop</string>
             <key>CFBundleIdentifier</key><string>io.github.gnolnos.optimisarr-desktop</string>
-            <key>CFBundleVersion</key><string>0.1.0</string>
-            <key>CFBundleShortVersionString</key><string>0.1.0</string>
+            <key>CFBundleVersion</key><string>${VERSION}</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
             <key>CFBundlePackageType</key><string>APPL</string>
             <key>CFBundleExecutable</key><string>optimisarr-desktop</string>
             <key>NSHighResolutionCapable</key><true/>
             <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>LSArchitecturePriority</key>
+            <array><string>arm64</string><string>x86_64</string></array>
           </dict>
           </plist>
           PLIST
           codesign --force --deep --sign - "$APP" || true
-          ditto -c -k --sequesterRsrc --keepParent "$APP" "optimisarr-desktop-macos-${{ matrix.suffix }}.zip"
+      - name: Draw a frame
+        run: |
+          BIN="Optimisarr Desktop.app/Contents/MacOS/optimisarr-desktop"
+          "$BIN" --screenshot shot.png
+          ls -l shot.png
+          test -s shot.png
+      - name: Package
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent "Optimisarr Desktop.app" optimisarr-desktop-macos-universal.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: macos-${{ matrix.suffix }}
-          path: optimisarr-desktop-macos-${{ matrix.suffix }}.zip
+          name: macos-universal
+          path: optimisarr-desktop-macos-universal.zip
       - name: Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: optimisarr-desktop-macos-${{ matrix.suffix }}.zip
+          files: optimisarr-desktop-macos-universal.zip
 
   linux:
     runs-on: ubuntu-22.04
@@ -97,13 +127,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential pkg-config libgtk-3-dev libxkbcommon-dev \
-            libwayland-dev libx11-dev libxi-dev libxcursor-dev libxrandr-dev libgl1-mesa-dev
+            libwayland-dev libx11-dev libxi-dev libxcursor-dev libxrandr-dev libgl1-mesa-dev \
+            xvfb
       - name: Build
         run: cargo build --release
+      - name: Draw a frame
+        run: |
+          xvfb-run -a ./target/release/optimisarr-desktop --screenshot shot.png
+          ls -l shot.png
+          test -s shot.png && file shot.png
       - name: Package
         run: |
           mkdir -p dist
-          cp target/release/optimisarr-desktop README.md MECHANICS.md dist/
+          cp target/release/optimisarr-desktop README.md MECHANICS.md LICENSE shot.png dist/
+          mv dist/shot.png dist/screenshot.png
           cat > dist/optimisarr-desktop.desktop <<'DESKTOP'
           [Desktop Entry]
           Type=Application

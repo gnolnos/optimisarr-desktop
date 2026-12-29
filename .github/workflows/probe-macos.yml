@@ -1,0 +1,20 @@
+# Temporary probe: which macOS runner labels this account can actually start.
+# Delete this file once the answer is recorded.
+name: probe-macos
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-13, macos-14, macos-15, macos-latest]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Report the machine
+        run: |
+          uname -a
+          uname -m
+          sw_vers
