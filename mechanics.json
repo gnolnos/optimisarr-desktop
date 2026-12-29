@@ -1,0 +1,489 @@
+{
+  "version": 1,
+  "provenance": {
+    "method": "core_target_open the original's main program, then managed_members_list --include-il and managed_ilspy_decompile on the built assemblies",
+    "built_from": "D:\\optimisarr-src (dotnet build -c Release, SDK 10.0.403)",
+    "modules": {
+      "Optimisarr.Core.dll": "sha256 89ef0bc156955ecd...",
+      "Optimisarr.Api.dll": "sha256 b07cdab5f7a983d2..."
+    },
+    "address_note": "RVA is the offset inside the named module; Token is the .NET metadata id of the same function."
+  },
+  "values": [
+    {
+      "name": "video minimum re-encode size",
+      "group": "eligibility",
+      "value": 209715200,
+      "unit": "bytes (200 MiB)",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "remux minimum size",
+      "group": "eligibility",
+      "value": 0,
+      "unit": "bytes",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For (Remux case leaves MinFileSizeBytes unset)"
+    },
+    {
+      "name": "Conservative HEVC HDR handling",
+      "group": "eligibility",
+      "value": 1,
+      "unit": "HdrHandling enum (Preserve 0, Exclude 1, TonemapToSdr 2)",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "Compatibility H.264 HDR handling",
+      "group": "eligibility",
+      "value": 1,
+      "unit": "HdrHandling.Exclude",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "Efficiency AV1 HDR handling",
+      "group": "eligibility",
+      "value": 0,
+      "unit": "HdrHandling.Preserve",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "Scott's settings HDR handling",
+      "group": "eligibility",
+      "value": 2,
+      "unit": "HdrHandling.TonemapToSdr",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "HEVC efficiency floor",
+      "group": "eligibility",
+      "value": 1.0,
+      "unit": "bits per pixel-second",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "H.264 efficiency floor",
+      "group": "eligibility",
+      "value": 2.0,
+      "unit": "bits per pixel-second",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "AV1 efficiency floor",
+      "group": "eligibility",
+      "value": "none (field never set)",
+      "unit": "no floor at all",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For (never set for AV1)"
+    },
+    {
+      "name": "bits-per-pixel-second formula",
+      "group": "eligibility",
+      "value": "size_bytes * 8 / duration_s / (width * height)",
+      "unit": "formula",
+      "source": "Optimisarr.Core.dll RVA 0x3f1e8 CandidateEvaluator::BitsPerPixelSecond"
+    },
+    {
+      "name": "bitrate shown in the skip reason",
+      "group": "eligibility",
+      "value": "size_bytes * 8 / duration_s / 1000000, one decimal",
+      "unit": "formula, Mbps",
+      "source": "Optimisarr.Core.dll RVA 0x3f288 CandidateEvaluator::FormatBitrate"
+    },
+    {
+      "name": "audio minimum size",
+      "group": "eligibility",
+      "value": 4194304,
+      "unit": "bytes (4 MiB)",
+      "source": "Optimisarr.Core.dll RVA 0x3e628 CandidateEvaluator::EvaluateAudioConversion"
+    },
+    {
+      "name": "image minimum size",
+      "group": "eligibility",
+      "value": 204800,
+      "unit": "bytes (200 KiB)",
+      "source": "Optimisarr.Core.dll RVA 0x3e340 CandidateEvaluator::EvaluateImage"
+    },
+    {
+      "name": "lossy audio re-encode saving ratio",
+      "group": "eligibility",
+      "value": 1.25,
+      "unit": "source kbps must be at least target kbps x this",
+      "source": "Optimisarr.Core.dll RVA 0x4815b AudioTarget::LossyReencodeSaves"
+    },
+    {
+      "name": "audio target bitrate multiplier",
+      "group": "eligibility",
+      "value": "ceil(channels / 2)",
+      "unit": "formula, applied when downmix is off and channels > 2",
+      "source": "Optimisarr.Core.dll RVA 0x48170 AudioTarget::EffectiveBitrateKbps"
+    },
+    {
+      "name": "mp3 maximum channels",
+      "group": "eligibility",
+      "value": 2,
+      "unit": "channels",
+      "source": "Optimisarr.Core.dll RVA 0x48190 AudioTarget::CanEncodeChannels"
+    },
+    {
+      "name": "aac/opus maximum channels",
+      "group": "eligibility",
+      "value": 8,
+      "unit": "channels",
+      "source": "Optimisarr.Core.dll RVA 0x48190 AudioTarget::CanEncodeChannels"
+    },
+    {
+      "name": "H.264 maximum source bit depth",
+      "group": "eligibility",
+      "value": 8,
+      "unit": "bits per sample",
+      "source": "Optimisarr.Core.dll RVA 0x3e8b4 CandidateEvaluator::EvaluateVideo"
+    },
+    {
+      "name": "Conservative HEVC CRF",
+      "group": "encode",
+      "value": 24,
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "Compatibility H.264 CRF",
+      "group": "encode",
+      "value": 20,
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "Efficiency AV1 CRF",
+      "group": "encode",
+      "value": 30,
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "Scott's settings CRF",
+      "group": "encode",
+      "value": 24,
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "x264/x265 preset for quick",
+      "group": "encode",
+      "value": "fast",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "x264/x265 preset for balanced",
+      "group": "encode",
+      "value": "medium",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "x264/x265 preset for efficient",
+      "group": "encode",
+      "value": "slow",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "SVT-AV1 preset for quick",
+      "group": "encode",
+      "value": "10",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "SVT-AV1 preset for balanced",
+      "group": "encode",
+      "value": "8",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "SVT-AV1 preset for efficient",
+      "group": "encode",
+      "value": "6",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "NVENC preset for quick",
+      "group": "encode",
+      "value": "p2",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "NVENC preset for balanced",
+      "group": "encode",
+      "value": "p4",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "NVENC preset for efficient",
+      "group": "encode",
+      "value": "p7",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "QSV preset for quick",
+      "group": "encode",
+      "value": "fast",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "QSV preset for balanced",
+      "group": "encode",
+      "value": "medium",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "QSV preset for efficient",
+      "group": "encode",
+      "value": "slow",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "AMF preset for quick",
+      "group": "encode",
+      "value": "speed",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "AMF preset for balanced",
+      "group": "encode",
+      "value": "no -preset argument at all",
+      "unit": "absence, not a word",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "AMF preset for efficient",
+      "group": "encode",
+      "value": "quality",
+      "source": "Optimisarr.Core.dll RVA 0x496e8 EncoderPresetPolicy::ResolvePortable"
+    },
+    {
+      "name": "video audio codec default",
+      "group": "audio",
+      "value": "aac",
+      "source": "Optimisarr.Core.dll RVA 0x45824 RuleSettings .ctor (TargetAudioCodec default)"
+    },
+    {
+      "name": "video audio bitrate default",
+      "group": "audio",
+      "value": 160,
+      "unit": "kbps",
+      "source": "Optimisarr.Core.dll RVA 0x45824 RuleSettings .ctor (VideoAudioBitrateKbps 160)"
+    },
+    {
+      "name": "Scott's settings audio bitrate",
+      "group": "audio",
+      "value": 96,
+      "unit": "kbps, downmixed to stereo",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "AV1 video audio codec",
+      "group": "audio",
+      "value": "copy (VideoAudioCodec left null)",
+      "unit": "audio is not transcoded",
+      "source": "Optimisarr.Core.dll RVA 0x43ec4 RuleProfileDefaults::For"
+    },
+    {
+      "name": "music default bitrate",
+      "group": "audio",
+      "value": 128,
+      "unit": "kbps",
+      "source": "Optimisarr.Core.dll RVA 0x481f8 AudioTarget .cctor (field DefaultBitrateKbps)"
+    },
+    {
+      "name": "photo default quality",
+      "group": "image",
+      "value": 80,
+      "unit": "percent",
+      "source": "Optimisarr.Core.dll RVA 0x50720 ImageTarget .cctor, applied by RVA 0x4ddd8 AppendImageArguments"
+    },
+    {
+      "name": "JPEG quantiser formula",
+      "group": "image",
+      "value": "round(31 + (2 - 31) * quality / 100)",
+      "unit": "formula, becomes -q:v",
+      "source": "Optimisarr.Core.dll RVA 0x4df33 FfmpegCommandBuilder::JpegQuantizer"
+    },
+    {
+      "name": "JPEG -q:v at quality 80",
+      "group": "image",
+      "value": 8,
+      "source": "Optimisarr.Core.dll RVA 0x4df33 FfmpegCommandBuilder::JpegQuantizer"
+    },
+    {
+      "name": "photo encoders",
+      "group": "image",
+      "value": "jpeg -> mjpeg/.jpg, webp -> libwebp/.webp",
+      "source": "Optimisarr.Core.dll RVA 0x506f8 ImageTarget::IsAlreadyInFormat and RVA 0x50720 .cctor (Targets)"
+    },
+    {
+      "name": "duration tolerance",
+      "group": "verification",
+      "value": 1.0,
+      "unit": "percent",
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy constructor (Default)"
+    },
+    {
+      "name": "audio track required",
+      "group": "verification",
+      "value": true,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "subtitles required",
+      "group": "verification",
+      "value": false,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "output must be smaller",
+      "group": "verification",
+      "value": true,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "VMAF gate enabled",
+      "group": "verification",
+      "value": false,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "VMAF harmonic-mean minimum",
+      "group": "verification",
+      "value": 93.0,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "VMAF single-window minimum",
+      "group": "verification",
+      "value": 80.0,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "VMAF catastrophic minimum",
+      "group": "verification",
+      "value": 50.0,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "loudness gate enabled",
+      "group": "verification",
+      "value": false,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "maximum loudness drift",
+      "group": "verification",
+      "value": 1.0,
+      "unit": "LUFS",
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "true-peak clipping gate enabled",
+      "group": "verification",
+      "value": false,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "maximum true peak",
+      "group": "verification",
+      "value": 0.0,
+      "unit": "dBTP",
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "photo quality gate enabled",
+      "group": "verification",
+      "value": true,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "photo SSIM minimum",
+      "group": "verification",
+      "value": 0.95,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "photo metadata gate enabled",
+      "group": "verification",
+      "value": true,
+      "source": "Optimisarr.Core.dll RVA 0x2a7bc VerificationPolicy (Default)"
+    },
+    {
+      "name": "jobs at once",
+      "group": "queue",
+      "value": 1,
+      "source": "Optimisarr.Api.dll RVA 0x4f84c SettingsStore::GetQueueSettingsAsync"
+    },
+    {
+      "name": "minimum free disk",
+      "group": "queue",
+      "value": 10737418240,
+      "unit": "bytes (10 GiB)",
+      "source": "Optimisarr.Api.dll RVA 0x4f84c SettingsStore::GetQueueSettingsAsync"
+    },
+    {
+      "name": "library scan interval",
+      "group": "scan",
+      "value": 1,
+      "unit": "hours",
+      "source": "Optimisarr.Api.dll RVA 0x4f84c SettingsStore::GetQueueSettingsAsync"
+    },
+    {
+      "name": "file settling period",
+      "group": "scan",
+      "value": 2,
+      "unit": "minutes",
+      "source": "Optimisarr.Core.dll RVA 0x63c2c LibraryScanner::Scan (SettlingPeriod)"
+    },
+    {
+      "name": "video extensions watched",
+      "group": "scan",
+      "value": 13,
+      "unit": "extensions",
+      "source": "Optimisarr.Core.dll RVA 0x63c2c LibraryScanner::Scan"
+    },
+    {
+      "name": "audio extensions watched",
+      "group": "scan",
+      "value": 17,
+      "unit": "extensions",
+      "source": "Optimisarr.Core.dll RVA 0x63c2c LibraryScanner::Scan"
+    },
+    {
+      "name": "progress ceiling",
+      "group": "progress",
+      "value": 0.999,
+      "source": "Optimisarr.Core.dll RVA 0x4ee00 FfmpegProgressCalculator::Measure (Ceiling)"
+    },
+    {
+      "name": "progress formula",
+      "group": "progress",
+      "value": "min(max(clock in 0..1), 0.999) over two clocks: out_time bytes and frames done / frames expected",
+      "unit": "formula",
+      "source": "Optimisarr.Core.dll RVA 0x4ee00 FfmpegProgressCalculator::Measure"
+    },
+    {
+      "name": "remaining time estimate",
+      "group": "progress",
+      "value": "(duration - elapsed) / speed",
+      "unit": "formula",
+      "source": "Optimisarr.Core.dll RVA 0x4ef94 FfmpegProgressCalculator::ExpectedFramesForWindow"
+    },
+    {
+      "name": "auto encoder order",
+      "group": "encode",
+      "value": "NVIDIA NVENC, AMD AMF, Intel QSV, VAAPI, VideoToolbox, CPU",
+      "source": "Optimisarr.Core/Queue/EncoderSelector.cs line 45 (EncoderSelector.Select)"
+    },
+    {
+      "name": "hardware encoder probe limit",
+      "group": "encode",
+      "value": 15,
+      "unit": "seconds per graphics encoder",
+      "source": "Optimisarr.Core/Workers + app/src/workers/helper.rs HARDWARE_SECONDS (matches the server's prove step)"
+    },
+    {
+      "name": "software encoder probe limit",
+      "group": "encode",
+      "value": 60,
+      "unit": "seconds per software encoder",
+      "source": "app/src/workers/helper.rs SOFTWARE_SECONDS (measured need on this machine: libx265 needs 15.8-21.6 s for 3 frames)"
+    }
+  ]
+}

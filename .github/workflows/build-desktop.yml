@@ -1,0 +1,125 @@
+# Build Optimisarr Desktop for Windows, macOS and Linux and attach the archives to a release.
+#
+# To use it: put this file at .github/workflows/build-desktop.yml in the repository,
+# make sure Cargo.toml and src/ sit at the repository root, then push a tag (v0.1.0).
+# GitHub runs three machines in parallel and uploads one archive per platform.
+
+name: build-desktop
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: cargo build --release
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/optimisarr-desktop.exe dist/
+          Copy-Item README.md, MECHANICS.md dist/
+          Compress-Archive -Path dist/* -DestinationPath optimisarr-desktop-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: optimisarr-desktop-windows-x64.zip
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: optimisarr-desktop-windows-x64.zip
+
+  macos:
+    strategy:
+      matrix:
+        include:
+          - runner: macos-14          # Apple Silicon
+            suffix: arm64
+          - runner: macos-13          # Intel
+            suffix: x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: cargo build --release
+      - name: Wrap in an .app bundle
+        run: |
+          APP="Optimisarr Desktop.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp target/release/optimisarr-desktop "$APP/Contents/MacOS/optimisarr-desktop"
+          cp README.md MECHANICS.md "$APP/Contents/Resources/"
+          cat > "$APP/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>Optimisarr Desktop</string>
+            <key>CFBundleDisplayName</key><string>Optimisarr Desktop</string>
+            <key>CFBundleIdentifier</key><string>io.github.gnolnos.optimisarr-desktop</string>
+            <key>CFBundleVersion</key><string>0.1.0</string>
+            <key>CFBundleShortVersionString</key><string>0.1.0</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleExecutable</key><string>optimisarr-desktop</string>
+            <key>NSHighResolutionCapable</key><true/>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+          </dict>
+          </plist>
+          PLIST
+          codesign --force --deep --sign - "$APP" || true
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "optimisarr-desktop-macos-${{ matrix.suffix }}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.suffix }}
+          path: optimisarr-desktop-macos-${{ matrix.suffix }}.zip
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: optimisarr-desktop-macos-${{ matrix.suffix }}.zip
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libxkbcommon-dev \
+            libwayland-dev libx11-dev libxi-dev libxcursor-dev libxrandr-dev libgl1-mesa-dev
+      - name: Build
+        run: cargo build --release
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp target/release/optimisarr-desktop README.md MECHANICS.md dist/
+          cat > dist/optimisarr-desktop.desktop <<'DESKTOP'
+          [Desktop Entry]
+          Type=Application
+          Name=Optimisarr Desktop
+          Comment=Optimise media libraries without Docker
+          Exec=optimisarr-desktop
+          Terminal=false
+          Categories=AudioVideo;Utility;
+          DESKTOP
+          tar -czf optimisarr-desktop-linux-x64.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: optimisarr-desktop-linux-x64.tar.gz
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: optimisarr-desktop-linux-x64.tar.gz

@@ -1,0 +1,4 @@
+# Static C runtime on Windows: the .exe then runs on a machine that never had a
+# Visual C++ redistributable installed, which is the point of a portable download.
+[target.'cfg(windows)']
+rustflags = ["-C", "target-feature=+crt-static"]

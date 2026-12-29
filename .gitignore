@@ -1,0 +1,18 @@
+# Build output
+/target/
+/dist/
+*.zip
+*.tar.gz
+
+# Local state, screenshots taken on this machine
+/shots/
+
+# Local scratch: handover notes and one-off scripts that point at this machine
+/BAN-GIAO.md
+/ci/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
