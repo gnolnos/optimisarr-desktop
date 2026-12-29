@@ -36,9 +36,13 @@ nothing to install, nothing to configure, no admin rights.
 | Platform | File | Run |
 |---|---|---|
 | Windows 10/11 x64 | `optimisarr-desktop-windows-x64.zip` | `optimisarr-desktop.exe` |
-| macOS 11+ (Apple Silicon) | `optimisarr-desktop-macos-arm64.zip` | `Optimisarr Desktop.app` |
-| macOS 11+ (Intel) | `optimisarr-desktop-macos-x64.zip` | `Optimisarr Desktop.app` |
+| macOS 11+ (Intel and Apple Silicon) | `optimisarr-desktop-macos-universal.zip` | `Optimisarr Desktop.app` |
 | Linux x86_64 | `optimisarr-desktop-linux-x64.tar.gz` | `./optimisarr-desktop` |
+
+The macOS app is signed ad-hoc rather than with an Apple Developer ID, so the first
+launch needs a right-click → **Open** (or **System Settings → Privacy & Security →
+Open Anyway**). The Windows and Linux archives have no installer and no service: unpack
+and run.
 
 **FFmpeg is required.** If it is not on your `PATH`, set the full path to `ffmpeg` and
 `ffprobe` in *Settings → Engine*. The app tells you straight away if it cannot find them.
