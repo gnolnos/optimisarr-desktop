@@ -522,13 +522,34 @@ pub fn load() -> AppState {
     AppState::default()
 }
 
+/// The last reason the state file could not be written, if it could not be written. A full disk
+/// or a folder the app may not write to used to fail silently: the window kept working, the work
+/// was gone after a restart. The window reads this and says so out loud.
+static SAVE_TROUBLE: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
 pub fn save(state: &AppState) {
-    if let Ok(text) = serde_json::to_string_pretty(state) {
-        let tmp = state_path().with_extension("json.tmp");
-        if std::fs::write(&tmp, text).is_ok() {
-            let _ = std::fs::rename(&tmp, state_path());
+    let trouble = match serde_json::to_string_pretty(state) {
+        Ok(text) => {
+            let tmp = state_path().with_extension("json.tmp");
+            let written = std::fs::write(&tmp, text).and_then(|_| std::fs::rename(&tmp, state_path()));
+            match written {
+                Ok(()) => None,
+                Err(e) => Some(format!(
+                    "This computer refused to save your settings to {}. Anything you change now is lost when the window closes. The system said: {e}. Free some space, or start the app with OPTIMISARR_HOME pointing at a folder with room.",
+                    state_path().display()
+                )),
+            }
         }
+        Err(e) => Some(format!("Your settings could not be prepared for saving: {e}.")),
+    };
+    if let Ok(mut held) = SAVE_TROUBLE.lock() {
+        *held = trouble;
     }
+}
+
+/// Why the state file could not be saved, if the last save failed.
+pub fn save_trouble() -> Option<String> {
+    SAVE_TROUBLE.lock().ok().and_then(|held| held.clone())
 }
 
 pub fn now_ms() -> i64 {

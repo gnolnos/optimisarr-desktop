@@ -1110,6 +1110,10 @@ impl App {
     // ── pages ────────────────────────────────────────────────────────────────
 
     fn dashboard(&mut self, ui: &mut egui::Ui, pal: &Palette, actions: &mut Vec<Action>) {
+        if let Some(why) = crate::model::save_trouble() {
+            notice(ui, pal, &why);
+            ui.add_space(10.0);
+        }
         if !self.caps.ffmpeg || !self.caps.ffprobe {
             notice(
                 ui,
