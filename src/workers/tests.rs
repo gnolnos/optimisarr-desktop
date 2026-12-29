@@ -207,11 +207,15 @@ fn a_paused_helper_hands_its_film_back() {
     b.host.issue_code();
     helper.join(&format!("127.0.0.1:{}", b.port), &b.host.view().code.unwrap().digits, 1);
     until("pairing", 60, || helper.view().status == Status::Online);
-    let mut s = spec(&path, 8, "ConservativeHevc");
+    // The helper proves its encoder with a few real frames before it takes work, and this
+    // computer spends up to twenty seconds on three HEVC frames, so use the fast codec when
+    // HEVC is slow here: the test is about handing the film back, not about encoder speed.
+    let profile = if hevc_is_quick_enough() { "ConservativeHevc" } else { "CompatibilityH264" };
+    let mut s = spec(&path, 8, profile);
     s.settings.preset = Preset::Efficient;
     b.host.set_offers(vec![Offer { spec: s.clone(), placement: Placement::Anywhere }]);
     helper.pause(false, false);
-    until("encoding", 30, || helper.view().jobs.iter().any(|j| j.stage == Stage::Encoding));
+    until("encoding", 120, || helper.view().jobs.iter().any(|j| j.stage == Stage::Encoding));
     helper.pause(true, true);
     until("the film to be free again", 20, || !b.host.holds(8));
     let back = b.rx.try_iter().find_map(|u| match u {

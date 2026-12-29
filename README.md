@@ -106,7 +106,22 @@ sudo apt install build-essential pkg-config libgtk-3-dev libxkbcommon-dev libway
 ```
 
 The window uses egui/eframe with the OpenGL (glow) backend, so there is no GPU framework
-requirement beyond working OpenGL drivers.
+requirement beyond working OpenGL drivers. A normal desktop install already has them; on a
+bare Linux image add the X11 runtime libraries a window needs:
+
+```bash
+sudo apt install libxkbcommon-x11-0 libxcb-randr0 libxcb-shape0 libxcb-xkb1 \
+                 libxcb-render0 libxcb-icccm4 libxcb-keysyms1 libgl1
+```
+
+### Releases
+
+`v0.2.1` and later are built by `.github/workflows/build-desktop.yml`, which runs one machine
+per platform. The macOS job builds both architectures and joins them with `lipo`, so
+`optimisarr-desktop-macos-universal.zip` holds one binary for Intel and Apple Silicon. The
+Linux job draws the window under `xvfb` with software OpenGL and fails the release if no
+non-empty picture comes out; the Windows and macOS images have no OpenGL driver, so their
+binaries are only compiled there and checked by hand on a real desktop.
 
 ### Checks
 

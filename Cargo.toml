@@ -1,6 +1,6 @@
 [package]
 name = "optimisarr-desktop"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "A native desktop media optimiser in the shape of the arr suite — no Docker, no server."
 license = "GPL-3.0-only"
